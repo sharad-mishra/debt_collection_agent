@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Twilio Client</title>
+    <script src="https://sdk.twilio.com/js/client/v1.13/twilio.min.js"></script>
+    <style>
+        body { font-family: Arial; text-align: center; padding: 20px; }
+        button { padding: 10px 20px; margin: 10px; }
+        #status { margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <h2>Debt Collection Call Receiver</h2>
+    <button id="setup">Setup Client</button>
+    <button id="answer" disabled>Answer Call</button>
+    <button id="hangup" disabled>Hang Up</button>
+    <div id="status">Not connected</div>
+    <script>
+        const setupButton = document.getElementById('setup');
+        const answerButton = document.getElementById('answer');
+        const hangupButton = document.getElementById('hangup');
+        const status = document.getElementById('status');
+
+        let currentConnection = null;
+
+        setupButton.onclick = async () => {
+            try {
+                console.log('Fetching token from http://localhost:5000/token');
+                const response = await fetch('http://localhost:5000/token');
+                if (!response.ok) throw new Error(`HTTP error: ${response.status}`);
+                const data = await response.json();
+                if (data.error) throw new Error(data.error);
+                console.log('Token received:', data.token);
+                Twilio.Device.setup(data.token);
+                status.innerText = 'Connecting...';
+                setupButton.disabled = true;
+            } catch (error) {
+                console.error('Setup error:', error);
+                status.innerText = `Error: ${error.message}`;
+            }
+        };
+
+        Twilio.Device.ready(() => {
+            console.log('Twilio Device ready');
+            status.innerText = 'Ready to receive calls';
+            answerButton.disabled = false;
+        });
+
+        Twilio.Device.incoming((conn) => {
+            console.log('Incoming call:', conn.parameters.From);
+            currentConnection = conn;
+            status.innerText = `Incoming call from ${conn.parameters.From}`;
+            answerButton.onclick = () => {
+                conn.accept();
+                console.log('Call accepted');
+                status.innerText = 'Call connected';
+                answerButton.disabled = true;
+                hangupButton.disabled = false;
+            };
+        });
+
+        Twilio.Device.disconnect(() => {
+            console.log('Call disconnected');
+            status.innerText = 'Call ended';
+            answerButton.disabled = false;
+            hangupButton.disabled = true;
+            currentConnection = null;
+        });
+
+        Twilio.Device.error((error) => {
+            console.error('Twilio Device error:', error);
+            status.innerText = `Error: ${error.message}`;
+            setupButton.disabled = false;
+        });
+
+        hangupButton.onclick = () => {
+            if (currentConnection) {
+                currentConnection.disconnect();
+                console.log('Call hung up');
+                status.innerText = 'Call ended';
+                hangupButton.disabled = true;
+                answerButton.disabled = false;
+            }
+        };
+    </script>
+</body>
+</html>

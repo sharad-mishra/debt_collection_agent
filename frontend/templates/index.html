@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+   <html lang="en">
+   <head>
+       <meta charset="UTF-8">
+       <meta name="viewport" content="width=device-width, initial-scale=1.0">
+       <title>Debt Collection Agent</title>
+       <style>
+           body { font-family: Arial, sans-serif; margin: 20px; }
+           table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+           th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+           th { background-color: #f2f2f2; }
+           button { padding: 5px 10px; cursor: pointer; }
+           ul { list-style-type: none; padding: 0; }
+           li { margin: 5px 0; }
+       </style>
+       <script>
+           function initiateCall(defaulterId) {
+               fetch('/call', {
+                   method: 'POST',
+                   headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                   body: `defaulter_id=${defaulterId}`
+               })
+               .then(response => response.json())
+               .then(data => alert(data.status + (data.message ? ': ' + data.message : '')))
+               .catch(error => alert('Error: ' + error));
+           }
+       </script>
+   </head>
+   <body>
+       <h1>Debt Collection Agent</h1>
+       <h2>Defaulters</h2>
+       <table>
+           <tr>
+               <th>ID</th>
+               <th>Name</th>
+               <th>Phone</th>
+               <th>Amount</th>
+               <th>Due Date</th>
+               <th>Service</th>
+               <th>Action</th>
+           </tr>
+           {% for defaulter in defaulters %}
+           <tr>
+               <td>{{ defaulter.id }}</td>
+               <td>{{ defaulter.name }}</td>
+               <td>{{ defaulter.phone }}</td>
+               <td>${{ defaulter.amount }}</td>
+               <td>{{ defaulter.due_date }}</td>
+               <td>{{ defaulter.service }}</td>
+               <td><button onclick="initiateCall({{ defaulter.id }})">Call</button></td>
+           </tr>
+           {% endfor %}
+       </table>
+       <h2>Recordings</h2>
+       <ul>
+           {% for recording in recordings %}
+           <li><a href="/download/recording/{{ recording }}">{{ recording }}</a></li>
+           {% endfor %}
+       </ul>
+       <h2>Transcripts</h2>
+       <ul>
+           {% for transcript in transcripts %}
+           <li><a href="/download/transcript/{{ transcript }}">{{ transcript }}</a></li>
+           {% endfor %}
+       </ul>
+   </body>
+   </html>

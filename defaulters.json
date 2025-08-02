@@ -1,0 +1,10 @@
+[
+    {
+        "id": 0,
+        "name": "Test User",
+        "phone": "+919098717230",
+        "amount": 500.0,
+        "due_date": "2025-05-01",
+        "service": "credit card bill"
+    }
+]
